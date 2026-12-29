@@ -1,5 +1,7 @@
 # MeetingRecorder
 
+![MeetingRecorder — popover запису і вікно записів із транскриптом](design/poster.png)
+
 > Повна технічна документація, правила розробки, журнал змін і роадмап — у [DOCUMENTATION.md](DOCUMENTATION.md).
 
 Нативний macOS Menu Bar рекордер зустрічей: системний звук (ScreenCaptureKit, без BlackHole) + мікрофон в один файл,
