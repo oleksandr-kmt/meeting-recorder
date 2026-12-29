@@ -1,0 +1,8 @@
+.build/
+build/
+.DS_Store
+*.xcuserstate
+.swiftpm/
+build-check.log
+# Знімки для ревʼю етапів редизайну (локальні, генеруються --render-popover)
+design/review/

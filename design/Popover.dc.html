@@ -1,0 +1,433 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<title>Popover MeetingRecorder</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+a{color:#0063D1}a:hover{color:#004A9E}
+button{font-family:inherit}
+.mr-row .mr-more{opacity:0}
+.mr-row:hover .mr-more,.mr-row:focus-within .mr-more{opacity:1}
+</style>
+</helmet>
+<div style="width: 400px; min-height: 760px; box-sizing: border-box; background: #D5D9E0; font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Inter', system-ui, sans-serif; color: #1D1D1F; display: flex; flex-direction: column; align-items: center">
+
+  <div style="align-self: stretch; height: 26px; background: #E9E9EC; border-bottom: 0.5px solid rgba(0,0,0,0.12); display: flex; align-items: center; justify-content: center">
+    <div style="display: flex; align-items: center; gap: 5px; height: 22px; padding: 0 8px; border-radius: 5px; background: rgba(0,0,0,0.1); font-size: 13px; font-weight: 500; font-variant-numeric: tabular-nums">
+      <sc-if value="{{bar.idle}}" hint-placeholder-val="{{ true }}">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M2 6v4M5 3.5v9M8 1.5v13M11 4v8M14 5.5v5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"></path></svg>
+      </sc-if>
+      <sc-if value="{{bar.rec}}" hint-placeholder-val="{{ false }}">
+        <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="4.5" fill="#E5281E"></circle></svg>
+        <span>{{timer}}</span>
+      </sc-if>
+      <sc-if value="{{bar.recWarn}}" hint-placeholder-val="{{ false }}">
+        <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="4.5" fill="#E5281E"></circle><circle cx="13" cy="3.2" r="2.7" fill="#F08A00"></circle></svg>
+        <span>{{timer}}</span>
+      </sc-if>
+      <sc-if value="{{bar.pause}}" hint-placeholder-val="{{ false }}">
+        <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.5" fill="#F08A00"></circle><path d="M6.2 5.2v5.6M9.8 5.2v5.6" stroke="#FFFFFF" stroke-width="1.7" stroke-linecap="round"></path></svg>
+        <span>{{timer}}</span>
+      </sc-if>
+      <sc-if value="{{bar.trans}}" hint-placeholder-val="{{ false }}">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="6.5" stroke="currentColor" stroke-opacity="0.28" stroke-width="1.6"></circle><circle cx="8" cy="8" r="6.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-dasharray="19.2 40.8" transform="rotate(-90 8 8)"></circle><path d="M5.3 5.5h5.4v3.5H7.6L6 10.3V9h-.7z" fill="currentColor"></path></svg>
+      </sc-if>
+      <sc-if value="{{bar.both}}" hint-placeholder-val="{{ false }}">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="6.5" stroke="currentColor" stroke-opacity="0.28" stroke-width="1.6"></circle><circle cx="8" cy="8" r="6.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-dasharray="19.2 40.8" transform="rotate(-90 8 8)"></circle><circle cx="8" cy="8" r="3.2" fill="#E5281E"></circle></svg>
+        <span>{{timer}}</span>
+      </sc-if>
+    </div>
+  </div>
+
+  <div style="width: 0; height: 0; margin-top: 4px; border-left: 9px solid transparent; border-right: 9px solid transparent; border-bottom: 9px solid #F6F6F8"></div>
+
+  <div style="width: 320px; box-sizing: border-box; background: #F6F6F8; border: 0.5px solid rgba(0,0,0,0.14); border-radius: 12px; box-shadow: 0 14px 40px rgba(0,0,0,0.2); padding: 10px; display: flex; flex-direction: column; gap: 10px">
+
+    <div style="background: #FFFFFF; border: 0.5px solid rgba(0,0,0,0.08); border-radius: 10px; padding: 14px; display: flex; flex-direction: column; gap: 10px">
+        <div style="display: flex; align-items: center; gap: 10px">
+          <div style="display: flex; align-items: center; gap: 6px; flex: none">
+            <span style="width: 8px; height: 8px; border-radius: 4px; background: {{rec.dot}}; display: block"></span>
+            <span style="font-size: 11px; font-weight: 700; letter-spacing: 0.06em; color: {{rec.labelColor}}">{{rec.label}}</span>
+          </div>
+          <div style="flex: 1; min-width: 0; display: flex; align-items: center; gap: 2px; height: 16px" aria-hidden="true">
+            <sc-for list="{{wave}}" as="w" hint-placeholder-count="36">
+              <span style="flex: 1; height: {{w.h}}px; border-radius: 1px; background: {{w.c}}; display: block"></span>
+            </sc-for>
+          </div>
+          <span style="flex: none; font-size: 12px; color: #6E6E73; font-variant-numeric: tabular-nums">{{rec.size}}</span>
+        </div>
+        <sc-if value="{{heroIdle}}" hint-placeholder-val="{{ true }}">
+          <button type="button" onClick="{{start}}" disabled="{{noSources}}" title="{{startTip}}" style="display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; height: 44px; padding: 0 16px; border: none; border-radius: 10px; background: {{startBg}}; color: {{startInk}}; font-size: 15px; font-weight: 600; cursor: pointer; box-shadow: 0 1px 2px rgba(0,0,0,0.15)">
+            <span style="width: 14px; height: 14px; border-radius: 7px; background: {{startDot}}; display: block; flex: none"></span>
+            <span>Почати запис</span>
+          </button>
+        </sc-if>
+        <sc-if value="{{heroRec}}" hint-placeholder-val="{{ false }}">
+        <div style="display: flex; align-items: center; gap: 10px; height: 44px">
+          <div style="flex: 1; font-family: ui-rounded, 'SF Pro Rounded', -apple-system, system-ui, sans-serif; font-size: 40px; font-weight: 600; line-height: 1; letter-spacing: -0.01em; font-variant-numeric: tabular-nums; color: {{rec.timerColor}}">{{timer}}</div>
+          <button type="button" onClick="{{togglePause}}" aria-label="{{rec.pauseLabel}}" title="{{rec.pauseLabel}}  ⌃⌥⌘P" style="width: 40px; height: 40px; flex: none; border: none; border-radius: 20px; background: rgba(0,0,0,0.07); color: #1D1D1F; display: flex; align-items: center; justify-content: center; cursor: pointer">
+            <sc-if value="{{rec.isPaused}}" hint-placeholder-val="{{ false }}">
+              <svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z" fill="currentColor"></path></svg>
+            </sc-if>
+            <sc-if value="{{rec.notPaused}}" hint-placeholder-val="{{ true }}">
+              <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16M17 4v16" stroke="currentColor" stroke-width="4" stroke-linecap="round"></path></svg>
+            </sc-if>
+          </button>
+          <button type="button" onClick="{{stop}}" aria-label="Зупинити й зберегти" title="Зупинити й зберегти  ⌃⌥⌘R" style="width: 40px; height: 40px; flex: none; border: none; border-radius: 20px; background: #D70015; color: #FFFFFF; display: flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: 0 1px 2px rgba(0,0,0,0.15)">
+            <svg width="13" height="13" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3.5" fill="currentColor"></rect></svg>
+          </button>
+        </div>
+        </sc-if>
+    </div>
+
+    <div style="display: flex; flex-direction: column; gap: 6px">
+      <div style="font-size: 12px; font-weight: 600; color: #6E6E73; padding: 0 4px">Джерела</div>
+      <div style="background: #FFFFFF; border: 0.5px solid rgba(0,0,0,0.08); border-radius: 10px">
+        <sc-for list="{{sources}}" as="s" hint-placeholder-count="2">
+          <div style="display: flex; gap: 10px; padding: 11px 12px; border-top: {{s.border}}; align-items: center">
+            <span style="width: 20px; color: #3A3A3C; display: flex; align-items: center; justify-content: center; flex: none; opacity: {{s.opacity}}">
+              <sc-if value="{{s.isMic}}" hint-placeholder-val="{{ true }}">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"></rect><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"></path></svg>
+              </sc-if>
+              <sc-if value="{{s.isSys}}" hint-placeholder-val="{{ false }}">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3l5-4v13l-5-4H4z"></path><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11"></path></svg>
+              </sc-if>
+            </span>
+            <div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; opacity: {{s.opacity}}">
+              <div style="font-size: 13px; font-weight: 500">{{s.title}}</div>
+              <sc-if value="{{s.hasNote}}" hint-placeholder-val="{{ false }}">
+                <div title="{{s.tip}}" style="display: flex; align-items: center; gap: 4px; font-size: 12px; color: {{s.subColor}}; white-space: nowrap; overflow: hidden"><sc-if value="{{s.isWarn}}" hint-placeholder-val="{{ false }}"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#D27300" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M12 3.5l9.5 17h-19z"></path><path d="M12 10v4.5M12 17.5v.3"></path></svg></sc-if><span style="overflow: hidden; text-overflow: ellipsis">{{s.sub}}</span><sc-if value="{{s.picker}}" hint-placeholder-val="{{ false }}"><svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M7 10l5 5 5-5"></path></svg></sc-if></div>
+              </sc-if>
+              <sc-if value="{{s.showMeter}}" hint-placeholder-val="{{ false }}">
+                <div style="display: flex; gap: 2px; margin-top: 4px" aria-hidden="true">
+                  <sc-for list="{{s.segs}}" as="g" hint-placeholder-count="24">
+                    <span style="flex: 1; height: 6px; border-radius: 1px; background: {{g.c}}; display: block"></span>
+                  </sc-for>
+                </div>
+              </sc-if>
+            </div>
+            <sc-if value="{{s.hasFix}}" hint-placeholder-val="{{ false }}">
+              <button type="button" style="flex: none; height: 24px; padding: 0 10px; border: none; border-radius: 6px; background: #0063D1; color: #FFFFFF; font-size: 12px; font-weight: 500; cursor: pointer">{{s.fix}}</button>
+            </sc-if>
+            <sc-if value="{{s.showSwitch}}" hint-placeholder-val="{{ true }}">
+            <button type="button" role="switch" aria-checked="{{s.checked}}" aria-label="{{s.switchLabel}}" onClick="{{s.toggle}}" style="flex: none; width: {{s.swW}}px; height: {{s.swH}}px; border-radius: 10px; border: none; padding: 2px; background: {{s.track}}; display: flex; justify-content: {{s.knobSide}}; cursor: pointer">
+              <span style="width: {{s.knob}}px; height: {{s.knob}}px; border-radius: 8px; background: #FFFFFF; box-shadow: 0 1px 2px rgba(0,0,0,0.3); display: block"></span>
+            </button>
+            </sc-if>
+          </div>
+        </sc-for>
+      </div>
+    </div>
+
+    <sc-if value="{{showModel}}" hint-placeholder-val="{{ false }}">
+      <div role="status" style="display: flex; align-items: flex-start; gap: 8px; padding: 8px 10px; border-radius: 8px; background: rgba(0,0,0,0.045); font-size: 12px; line-height: 1.4; color: #5E5E63">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" style="flex: none; margin-top: 1px"><circle cx="12" cy="12" r="9"></circle><path d="M12 11v6M12 7.5v.2"></path></svg>
+        <span>Модель для розшифровки не обрано — записи зберігатимуться лише як аудіо. <a href="SettingsTranscription.dc.html" style="text-decoration: none">Обрати модель…</a></span>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{showRecent}}" hint-placeholder-val="{{ true }}">
+      <div style="display: flex; flex-direction: column; gap: 6px">
+        <div style="display: flex; justify-content: space-between; align-items: baseline; padding: 0 4px">
+          <span style="font-size: 12px; font-weight: 600; color: #6E6E73">Останні записи</span>
+          <sc-if value="{{hasRecent}}" hint-placeholder-val="{{ true }}">
+            <a href="#" style="font-size: 12px; text-decoration: none">Усі в Finder</a>
+          </sc-if>
+        </div>
+        <sc-if value="{{hasRecent}}" hint-placeholder-val="{{ true }}">
+          <div style="background: #FFFFFF; border: 0.5px solid rgba(0,0,0,0.08); border-radius: 10px; overflow: hidden">
+            <sc-for list="{{recent}}" as="r" hint-placeholder-count="3">
+              <div class="mr-row" style="display: flex; align-items: center; gap: 6px; padding: 9px 8px 9px 12px; border-top: {{r.border}}; background: {{r.bg}}">
+                <span title="{{r.statusName}}" style="width: 20px; height: 20px; flex: none; display: flex; align-items: center; justify-content: center; color: {{r.iconInk}}">
+                  <sc-if value="{{r.iconAudio}}" hint-placeholder-val="{{ false }}">
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M3 10v4M7 7v10M11 4v16M15 8v8M19 6v12"></path></svg>
+                  </sc-if>
+                  <sc-if value="{{r.iconDoc}}" hint-placeholder-val="{{ true }}">
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h8l4 4v14H6z"></path><path d="M14 3v4h4M9 12h6M9 16h6"></path></svg>
+                  </sc-if>
+                </span>
+                <button type="button" title="{{r.tip}}" style="flex: 1; min-width: 0; padding: 0; border: none; background: none; text-align: left; display: flex; flex-direction: column; gap: 2px; color: #1D1D1F; cursor: pointer">
+                  <span style="font-size: 13px; font-weight: 500">{{r.title}}</span>
+                  <span style="display: flex; align-items: center; gap: 4px; font-size: 12px; color: {{r.subInk}}; font-variant-numeric: tabular-nums; white-space: nowrap; max-width: 100%"><span>{{r.sub}}</span><sc-if value="{{r.hasWarn}}" hint-placeholder-val="{{ false }}"><span style="color: #6E6E73">·</span><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#D27300" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5l9.5 17h-19z"></path><path d="M12 10v4.5M12 17.5v.3"></path></svg><span style="color: #8F4700">{{r.warnText}}</span></sc-if><sc-if value="{{r.hasErr}}" hint-placeholder-val="{{ false }}"><span style="color: #6E6E73">·</span><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#D70015" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5l9.5 17h-19z"></path><path d="M12 10v4.5M12 17.5v.3"></path></svg></sc-if><sc-if value="{{r.hasQueue}}" hint-placeholder-val="{{ false }}"><span style="color: #6E6E73">·</span><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#6E6E73" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"></circle><path d="M12 7.5V12l3 2"></path></svg></sc-if></span>
+                  <sc-if value="{{r.isProgress}}" hint-placeholder-val="{{ false }}">
+                    <span style="align-self: stretch; height: 3px; margin-top: 3px; border-radius: 2px; background: rgba(0,0,0,0.08); display: block"><span style="width: {{r.pct}}%; height: 3px; border-radius: 2px; background: #007AFF; display: block"></span></span>
+                  </sc-if>
+                </button>
+                <sc-if value="{{r.hasQuick}}" hint-placeholder-val="{{ false }}">
+                  <button type="button" class="mr-more" onClick="{{r.quick}}" aria-label="{{r.quickLabel}}" title="{{r.quickLabel}}" style="flex: none; width: 26px; height: 26px; border: none; border-radius: 6px; background: transparent; color: {{r.copyInk}}; display: flex; align-items: center; justify-content: center; cursor: pointer">
+                    <sc-if value="{{r.qCopy}}" hint-placeholder-val="{{ true }}">
+                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="13" rx="2"></rect><path d="M16 8V5a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h2"></path></svg>
+                    </sc-if>
+                    <sc-if value="{{r.copied}}" hint-placeholder-val="{{ false }}">
+                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>
+                    </sc-if>
+                    <sc-if value="{{r.qTranscribe}}" hint-placeholder-val="{{ false }}">
+                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"></path><path d="M8 9h8M8 12h5"></path></svg>
+                    </sc-if>
+                    <sc-if value="{{r.qRetry}}" hint-placeholder-val="{{ false }}">
+                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.4-5.7"></path><path d="M20 4v4.5h-4.5"></path></svg>
+                    </sc-if>
+                    <sc-if value="{{r.qCancel}}" hint-placeholder-val="{{ false }}">
+                      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg>
+                    </sc-if>
+                  </button>
+                </sc-if>
+                <button type="button" class="mr-more" aria-label="Дії зі записом" title="Дії" style="flex: none; width: 26px; height: 26px; border: none; border-radius: 6px; background: transparent; color: #6E6E73; display: flex; align-items: center; justify-content: center; cursor: pointer">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.7"></circle><circle cx="12" cy="12" r="1.7"></circle><circle cx="19" cy="12" r="1.7"></circle></svg>
+                </button>
+              </div>
+            </sc-for>
+          </div>
+        </sc-if>
+        <sc-if value="{{noRecent}}" hint-placeholder-val="{{ false }}">
+          <div style="background: #FFFFFF; border: 0.5px dashed rgba(0,0,0,0.18); border-radius: 10px; padding: 14px 12px; display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center">
+            <span style="font-size: 12px; line-height: 1.4; color: #6E6E73">Тут з'являться ваші записи й транскрипти.<br>Файли зберігаються в <span style="color: #3A3A3C">~/Documents/Recordings</span></span>
+            <a href="Settings.dc.html" style="font-size: 12px; text-decoration: none">Змінити теку…</a>
+          </div>
+        </sc-if>
+      </div>
+    </sc-if>
+
+    <div style="display: flex; align-items: center; gap: 4px; border-top: 0.5px solid rgba(0,0,0,0.1); padding: 8px 2px 0">
+      <button type="button" style="display: flex; align-items: center; gap: 6px; height: 28px; padding: 0 8px; border: none; border-radius: 6px; background: transparent; color: #0063D1; font-size: 12px; cursor: pointer">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"></path><path d="M8 9h8M8 12h5"></path></svg>
+        <span>Транскрибувати файл…</span>
+      </button>
+      <span style="flex: 1"></span>
+      <button type="button" aria-label="Відкрити папку із записами" title="Відкрити папку із записами" style="width: 28px; height: 28px; border: none; border-radius: 6px; background: transparent; color: #3A3A3C; display: flex; align-items: center; justify-content: center; cursor: pointer">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path></svg>
+      </button>
+      <a href="Settings.dc.html" aria-label="Налаштування (⌘,)" title="Налаштування  ⌘," style="width: 28px; height: 28px; border-radius: 6px; color: #3A3A3C; display: flex; align-items: center; justify-content: center">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h9M17 7h3M4 12h3M11 12h9M4 17h11M19 17h1"></path><circle cx="15" cy="7" r="2"></circle><circle cx="9" cy="12" r="2"></circle><circle cx="17" cy="17" r="2"></circle></svg>
+      </a>
+      <button type="button" aria-label="Закрити програму (⌘Q)" title="Закрити програму  ⌘Q" style="width: 28px; height: 28px; border: none; border-radius: 6px; background: transparent; color: #3A3A3C; display: flex; align-items: center; justify-content: center; cursor: pointer">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M12 3.5v8"></path><path d="M6.6 6.8a7.5 7.5 0 1 0 10.8 0"></path></svg>
+      </button>
+    </div>
+  </div>
+  <div style="height: 32px"></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"mode":{"editor":"enum","options":["idle","recording","paused","transcribing","recTranscribing","recWarning","attention"],"default":"idle"},"$preview":{"width":400,"height":760}}'>
+class Component extends DCLogic {
+  componentDidMount() {
+    // Імітація стрічки гучності: раз на 0,1 с додається новий пік праворуч, найстаріший зліва випадає.
+    this.speaking = true;
+    this.switchAt = Date.now() + 1800;
+    this.timer = setInterval(() => {
+      const mode = (this.state && this.state.mode) || this.props.mode || 'idle';
+      if (!['recording', 'recTranscribing', 'recWarning'].includes(mode)) return;
+      const now = Date.now();
+      if (now > this.switchAt) {
+        this.speaking = !this.speaking;
+        this.switchAt = now + (this.speaking ? 1200 + Math.random() * 2400 : 300 + Math.random() * 900);
+      }
+      const v = this.speaking ? 0.25 + Math.random() * 0.75 : Math.random() * 0.06;
+      const buf = ((this.state && this.state.buf) || this.seed()).slice(1);
+      buf.push(v);
+      this.setState({ buf });
+    }, 100);
+  }
+  componentWillUnmount() {
+    clearInterval(this.timer);
+  }
+  seed() {
+    const out = [];
+    for (let i = 0; i < 36; i++) {
+      out.push(Math.abs(Math.sin(i * 0.55) * 0.6 + Math.sin(i * 1.7 + 1) * 0.3 + Math.sin(i * 0.13) * 0.25));
+    }
+    return out;
+  }
+  renderVals() {
+    const mode = (this.state && this.state.mode) || this.props.mode || 'idle';
+    const st = this.state || {};
+    const recLike = ['recording', 'paused', 'recTranscribing', 'recWarning'].includes(mode);
+    const paused = mode === 'paused';
+    const warn = mode === 'recWarning';
+    const attention = mode === 'attention';
+    const micOn = st.micOn !== undefined ? st.micOn : true;
+    const sysOn = st.sysOn !== undefined ? st.sysOn : true;
+
+    const timers = { recording: '01:24:15', paused: '01:24:15', recTranscribing: '00:12:40', recWarning: '00:38:02' };
+    const sizes = { recording: '48,2 МБ', paused: '48,2 МБ', recTranscribing: '7,3 МБ', recWarning: '21,9 МБ' };
+
+    const wave = [];
+    const buf = st.buf || this.seed();
+    for (let i = 0; i < 36; i++) {
+      const v = Math.min(1, buf[i]);
+      const h = recLike ? Math.max(2, Math.round(2 + v * 13)) : 2;
+      const c = !recLike ? '#D1D1D6' : paused ? '#C7C7CC' : (i > 31 ? '#FF3B30' : 'rgba(255,59,48,0.45)');
+      wave.push({ h, c });
+    }
+
+    const segs = (level) => {
+      const out = [];
+      for (let i = 0; i < 24; i++) {
+        const lit = i / 24 < level;
+        const c = !lit ? 'rgba(0,0,0,0.08)' : i < 17 ? '#34C759' : i < 21 ? '#FFCC00' : '#FF3B30';
+        out.push({ c });
+      }
+      return out;
+    };
+    const live = recLike && !paused;
+    // Шкали працюють і до запису — але лише поки popover відкритий (перевірка перед зустріччю).
+    const micLevel = paused ? 0 : live ? (warn ? 0.5 : 0.62) : 0.4;
+    const sysLevel = paused || warn ? 0 : live ? 0.78 : 0.5;
+
+    // Другий рядок за замовчуванням — назва пристрою; проблема чи потреба в доступі замінюють її.
+    let micSub = 'MacBook Pro Microphone';
+    let micTip = '';
+    let micFix = '';
+    let micSubColor = '#6E6E73';
+    if (warn) { micSub = 'MacBook Pro Microphone'; micSubColor = '#6E6E73'; micTip = 'AirPods відключилися — запис триває з MacBook Pro Microphone'; }
+    if (!micOn) { micTip = ''; }
+    // Перший запуск: доступу до мікрофона ще немає — замість перемикача кнопка дії, без ⚠.
+    if (attention) { micSub = 'Потрібен доступ'; micFix = 'Дозволити'; micTip = 'macOS спитає дозвіл на мікрофон'; }
+    // Системний звук захоплюється з усіх програм незалежно від пристрою виводу — назву виводу не показуємо.
+    let sysSub = 'Весь звук Mac';
+    let sysFix = '';
+    let sysTip = '';
+    let sysSubColor = '#6E6E73';
+    if (warn) { sysSub = 'Немає звуку'; sysSubColor = '#A35200'; sysTip = 'Системний звук перервався, перезапускаю автоматично. Запис триває, на цей час — тиша.'; }
+    if (attention) { sysSub = 'Потрібен доступ'; sysSubColor = '#6E6E73'; sysFix = 'Дозволити'; sysTip = 'Потрібен дозвіл «Запис екрана та системного звуку». Відео не записується.'; }
+    if (!sysOn) { sysSub = 'Весь звук Mac'; sysSubColor = '#6E6E73'; sysTip = ''; }
+
+    const mk = (o) => ({
+      ...o,
+      track: o.on ? '#48484A' : 'rgba(0,0,0,0.15)',
+      swW: 26,
+      swH: 16,
+      knob: 12,
+      knobSide: o.on ? 'flex-end' : 'flex-start',
+      checked: o.on ? 'true' : 'false',
+      opacity: o.on ? 1 : 0.5,
+      showMeter: o.on && !o.fix,
+      hasNote: !!o.sub,
+      isWarn: o.subColor === '#A35200',
+      hasFix: !!o.fix,
+      showSwitch: !o.fix,
+      fix: o.fix || '',
+      picker: !!o.isMic && !o.fix && o.subColor !== '#A35200',
+      tip: o.tip || '',
+    });
+    const sources = [
+      mk({ isMic: true, isSys: false, title: 'Ваш голос', sub: micSub, tip: micTip, fix: micFix, subColor: micSubColor, on: micOn,
+        border: 'none', segs: segs(micLevel), switchLabel: 'Записувати мікрофон',
+        toggle: () => this.setState({ micOn: !micOn }) }),
+      mk({ isMic: false, isSys: true, title: 'Співрозмовники', sub: sysSub, fix: sysFix, tip: sysTip, subColor: sysSubColor, on: sysOn,
+        border: '0.5px solid rgba(0,0,0,0.08)', segs: segs(sysLevel), switchLabel: 'Записувати системний звук',
+        toggle: () => this.setState({ sysOn: !sysOn }) }),
+    ];
+
+    // Шість статусів запису в списку: audio | queued | progress | ready | partial | error.
+    const KIND = {
+      audio: { statusName: 'Лише аудіо', subInk: '#6E6E73' },
+      queued: { statusName: 'У черзі', subInk: '#6E6E73' },
+      progress: { statusName: 'Розшифровується', subInk: '#0055BB' },
+      ready: { statusName: 'Транскрипт готовий', subInk: '#6E6E73' },
+      partial: { statusName: 'Транскрипт неповний', subInk: '#6E6E73' },
+      error: { statusName: 'Помилка розшифровки', subInk: '#6E6E73' },
+    };
+    const R = {
+      // Другий рядок: тривалість запису завжди; через «·» — коротке значення стану (% або позначка). Деталі — лише в підказці.
+      ready14: { kind: 'ready', title: 'Сьогодні, 14:02', sub: '32:08', tip: 'Транскрипт готовий · large-v3-turbo · 4 210 слів' },
+      partial09: { kind: 'partial', title: 'Сьогодні, 09:14', sub: '1:44:12', warnText: '2 %', tip: '≈ 2 % запису не розпізнано (3 фрагменти) · large-v3-turbo' },
+      ready09: { kind: 'ready', title: 'Сьогодні, 09:14', sub: '1:44:12', tip: 'Транскрипт готовий · large-v3 · 11 920 слів' },
+      audioY: { kind: 'audio', title: 'Вчора, 15:05', sub: '9:31', tip: 'Лише аудіо, транскрипту немає' },
+      progress14: { kind: 'progress', title: 'Сьогодні, 14:02', sub: '32:08 · 47 %', pct: 47, tip: 'Розпізнавання · large-v3-turbo · лишилося ≈ 4 хв' },
+      progress13: { kind: 'progress', title: 'Сьогодні, 13:20', sub: '18:40 · 56 %', pct: 56, tip: 'Завантаження моделі · 350 з 626 МБ' },
+      queued13: { kind: 'queued', title: 'Сьогодні, 13:20', sub: '18:40', tip: 'У черзі на розшифровку' },
+      errorY: { kind: 'error', title: 'Вчора, 11:30', sub: '24:15', tip: 'Не вдалося розшифрувати: файл пошкоджено' },
+    };
+    const lists = {
+      idle: ['ready14', 'partial09', 'audioY'],
+      recording: ['ready14', 'partial09', 'audioY'],
+      paused: ['ready14', 'partial09', 'audioY'],
+      recWarning: ['ready14', 'partial09', 'audioY'],
+      transcribing: ['progress14', 'queued13', 'ready09'],
+      recTranscribing: ['progress13', 'ready09', 'errorY'],
+      attention: [],
+    };
+    const recent = (lists[mode] || []).map((key, i) => {
+      const r = R[key];
+      const k = KIND[r.kind];
+      return { ...r, ...k,
+        isProgress: r.kind === 'progress',
+        pct: r.pct || 0,
+        hasWarn: !!r.warnText, warnText: r.warnText || '',
+        // Іконка рядка = артефакт (аудіо чи транскрипт). Статус розшифровки — лише в другому рядку.
+        iconAudio: ['audio', 'queued', 'progress', 'error'].includes(r.kind),
+        iconDoc: ['ready', 'partial'].includes(r.kind),
+        iconInk: ['ready', 'partial'].includes(r.kind) ? '#3A3A3C' : '#6E6E73',
+        hasErr: r.kind === 'error',
+        hasQueue: r.kind === 'queued',
+        copied: st.copied === key,
+        copyInk: st.copied === key ? '#248A3D' : '#6E6E73',
+        // Швидка дія залежить від стану і з'являється разом із «⋯» лише при наведенні.
+        hasQuick: true,
+        qCopy: ['ready', 'partial'].includes(r.kind) && st.copied !== key,
+        qTranscribe: r.kind === 'audio',
+        qRetry: r.kind === 'error',
+        qCancel: ['progress', 'queued'].includes(r.kind),
+        quickLabel: { ready: 'Копіювати текст', partial: 'Копіювати текст', audio: 'Розшифрувати', error: 'Повторити розшифровку', progress: 'Скасувати розшифровку', queued: 'Прибрати з черги' }[r.kind],
+        quick: ['ready', 'partial'].includes(r.kind)
+          ? () => { this.setState({ copied: key }); setTimeout(() => this.setState({ copied: null }), 1500); }
+          : ['audio', 'error'].includes(r.kind)
+            ? () => this.setState({ mode: 'transcribing' })
+            : () => this.setState({ mode: 'idle' }),
+        bg: r.kind === 'progress' ? '#F5F9FF' : '#FFFFFF',
+        border: i === 0 ? 'none' : '0.5px solid rgba(0,0,0,0.08)' };
+    });
+
+    // Запис можливий, лише коли хоча б одне джерело увімкнене І має доступ.
+    const canRec = (micOn && !micFix) || (sysOn && !sysFix);
+    const noAccess = (micOn && micFix) || (sysOn && sysFix);
+    return {
+      timer: timers[mode] || '00:00:00',
+      bar: {
+        idle: mode === 'idle' || attention,
+        rec: mode === 'recording',
+        recWarn: warn,
+        pause: paused,
+        trans: mode === 'transcribing',
+        both: mode === 'recTranscribing',
+      },
+      heroIdle: !recLike,
+      heroRec: recLike,
+      showModel: attention,
+      showRecent: true,
+      hasRecent: !attention,
+      noRecent: attention,
+      rec: {
+        dot: !recLike ? '#C7C7CC' : paused ? '#FF9500' : '#FF3B30',
+        label: !recLike ? (canRec ? 'ГОТОВО ДО ЗАПИСУ' : noAccess ? 'ПОТРІБЕН ДОСТУП' : 'ДЖЕРЕЛА ВИМКНЕНО') : paused ? 'ПАУЗА' : 'ЗАПИС',
+        labelColor: !recLike ? '#6E6E73' : paused ? '#8F4700' : '#C4001A',
+        size: sizes[mode] || '',
+        timerColor: paused ? '#6E6E73' : '#1D1D1F',
+        isPaused: paused,
+        notPaused: !paused,
+        pauseLabel: paused ? 'Продовжити' : 'Пауза',
+      },
+      wave,
+      sources,
+      recent,
+      noSources: !canRec,
+      startBg: !canRec ? 'rgba(0,0,0,0.08)' : '#D70015',
+      startInk: !canRec ? '#6E6E73' : '#FFFFFF',
+      startDot: !canRec ? '#8E8E93' : '#FFFFFF',
+      startTip: canRec ? '⌃⌥⌘R' : noAccess ? 'Дозвольте доступ хоча б до одного джерела' : 'Увімкніть хоча б одне джерело',
+      start: () => { if (canRec) this.setState({ mode: 'recording' }); },
+      togglePause: () => this.setState({ mode: paused ? 'recording' : 'paused' }),
+      stop: () => this.setState({ mode: 'transcribing' }),
+    };
+  }
+}
+</script>
+</body>
+</html>
